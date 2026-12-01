@@ -44,7 +44,7 @@ static bool check_faults(Bay& b, const Inputs& in) {
   }
 
   // Over-current fault check
-  if (in.current_ma > MA_DISCHARGING) {
+  if (in.current_ma > MA_OVERCURRENT_FAULT) {
     set_state(b, BayState::Fault, in.now_ms, FaultCode::Overcurrent);
     return true;
   }
@@ -86,9 +86,6 @@ Outputs bay_step(Bay& b, const Inputs& in) {
 
     case BayState::Precheck:
       // TODO: Switch logic
-      if check_faults(b, in) {
-        return Outputs{false, false};
-      } // TODO: Check if we need to return here or if we can just let the state machine continue
       break;
 
     case BayState::Charge1:
@@ -139,6 +136,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       // Before entering this state, we need to store the previous state so we can return to it after the fault is cleared.
       // Run check_faults(), if it returns false then return to the previous state. If it returns true, stay in Fault.
       // Need different case for each fault type.
+      // TODO: We also need to make sure it doesn't leave fault until the values are well below the safe threshold (listed in config.h)
       break;
   }
 
