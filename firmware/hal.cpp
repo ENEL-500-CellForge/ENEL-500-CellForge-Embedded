@@ -7,13 +7,19 @@
 void hal_init() {
   // TODO: Wire.begin(), pinMode() for enable pins and CHRG/STDBY inputs
 
-  Wire.begin();
+  // Initialize I2C
+  Wire.begin(PIN_SDA, PIN_SCL);
 
-  // Set pin modes
-  pinMode()
+  // Initialize input and output pins
+  pinMode(PIN_THERM_READY, INPUT);
 
+  for (uint8_t i = 0; i < NUM_BAYS; i++) {
+    pinMode(PIN_CHARGE_EN[i], OUTPUT);
+    pinMode(PIN_CHARGE_LED[i], INPUT);
+    pinMode(PIN_STDBY_LED[i], INPUT);
+  }
 
-
+  // TODO: Initialize SPI pins as needed for LCD (MOSI, CS, CLK, RESET, BACKLIGHT, DC)
   // TODO: init INA219 (x NUM_BAYS) and ADS1115
 }
 
