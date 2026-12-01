@@ -20,10 +20,36 @@ constexpr int32_t MA_CHARGING            = 1000;   // TODO: Should this be the s
 constexpr int32_t MA_OVERCURRENT_FAULT   = 1700;
 
 // ---- Pins (TODO: fill in from the schematic) ----
-// constexpr uint8_t PIN_CHARGE_EN[NUM_BAYS]    = { ... };
-// constexpr uint8_t PIN_DISCHARGE_EN[NUM_BAYS] = { ... };
-// constexpr uint8_t PIN_CHRG[NUM_BAYS]         = { ... };
-// constexpr uint8_t PIN_STDBY[NUM_BAYS]        = { ... };
+
+// I2C pins (shared by all I2C devices)
+constexpr uint8_t PIN_SCL = 21;
+constexpr uint8_t PIN_SDA = 22;
+
+// Digital output charge enable pins (1 = on, 0 = off)
+constexpr uint8_t PIN_CHARGE_EN[NUM_BAYS] = {16, 17, 18, 19};
+
+// Analog input charge pins from TP5100 (1 = charging, 0 = off), used for charge status LED 
+constexpr uint8_t PIN_CHARGE_LED[NUM_BAYS] = {25, 27, 33, 35};
+
+// Analog input standby pins for each bay (1 = standby, 0 = off)
+constexpr uint8_t PIN_STDBY_LED[NUM_BAYS] = {36, 26, 32, 34};
+
+// Thermistor ready pin (1 = ready, 0 = not ready)
+// TODO: Verify usage
+constexpr uint8_t PIN_THERM_READY = 14;
+
+// LCD screen pins
+constexpr uint8_t PIN_LCD_RESET     = 2
+constexpr uint8_t PIN_LCD_SPI_MOSI  = 4             
+constexpr uint8_t PIN_LCD_SPI_CS    = 5
+constexpr uint8_t PIN_LCD_SPI_CLK   = 15
+constexpr uint8_t PIN_LCD_BACKLIGHT = 23
+
+// TODO: Verify what this is and usage
+constexpr uint8_t PIN_LCD_DC        = 13
+
+
+
 
 // I2C addresses
 constexpr uint8_t INA219_DISCHARGE_ADDR[NUM_BAYS] = {0x40, 0x41, 0x42, 0x43}; // Discharging circuit
