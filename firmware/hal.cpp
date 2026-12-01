@@ -2,8 +2,18 @@
 #include "config.h"
 #include <Arduino.h>
 
+
+
 void hal_init() {
   // TODO: Wire.begin(), pinMode() for enable pins and CHRG/STDBY inputs
+
+  Wire.begin();
+
+  // Set pin modes
+  pinMode()
+
+
+
   // TODO: init INA219 (x NUM_BAYS) and ADS1115
 }
 
@@ -20,7 +30,12 @@ Inputs hal_read(uint8_t bay, uint32_t now_ms) {
 }
 
 void hal_write(uint8_t bay, const Outputs& out) {
-  // TODO: digitalWrite charge enable / discharge enable for this bay
+  // digitalWrite charge enable
+  out.charge_en ? digitalWrite(PIN_CHARGE_EN[bay], HIGH) : digitalWrite(PIN_CHARGE_EN[bay], LOW);
+
+  // TODO: Discharge enable/disable (need to figure out how to set Vref)
+  out.discharge_en ? // finish this based on what we need to do
+
   // TODO: set discharge current (Vref DAC) from out.discharge_ma
   (void)bay; (void)out;
 }
