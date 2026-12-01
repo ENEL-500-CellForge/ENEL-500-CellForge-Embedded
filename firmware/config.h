@@ -12,11 +12,13 @@ constexpr int32_t MV_OVERVOLTAGE_FAULT   = 4300;   // Over-voltage fault
 constexpr int32_t MV_CUTOFF_DISCHARGING  = 2800;   // End of discharge
 constexpr int32_t MV_UNDERVOLTAGE_FAULT  = 2700;   // Under-voltage fault
 constexpr int32_t MV_VREF                = 2400;   // DAC output for 1500 mA discharge
+// TODO: Figure out where VREF is connected
 constexpr int32_t V_PRESENT_MV           = 500;    // cell "inserted" above this
 constexpr int32_t TEMP_STOP_DC           = 450;    // Stop charging/discharging above this (in tenths of degC, aka 45.0 degC)
 constexpr int32_t TEMP_CONTINUE_DC       = 400;    // Resume charging/discharging below this (in tenths of degC, aka 40.0 degC)
 constexpr int32_t MA_DISCHARGING         = 1500;   
-constexpr int32_t MA_CHARGING            = 1000;   // TODO: Should this be the same as the discharging current?
+constexpr int32_t MA_CHARGING            = 1000;   
+// TODO: Should this be the same as the discharging current?
 constexpr int32_t MA_OVERCURRENT_FAULT   = 1700;
 
 // ---- Pins (TODO: fill in from the schematic) ----
