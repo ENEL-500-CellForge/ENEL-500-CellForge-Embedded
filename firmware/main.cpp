@@ -16,6 +16,7 @@ void setup() {
 
 void loop() {
    xTaskDelayUntil(&xLastWakeTime, xFrequency);
+   const uint32_t now = millis();
 
   for (uint8_t i = 0; i < NUM_BAYS; i++) {
     Inputs  in  = hal_read(i, now);
