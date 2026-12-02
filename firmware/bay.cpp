@@ -70,7 +70,7 @@ static bool check_faults(Bay& b, const Inputs& in) {
 }
 
 // Check to see if faults are fixed (includes leeway from fault threshold)
-static bool check_faults_fixed(Bay& b, const Inputs& in) {
+static bool faults_cleared(Bay& b, const Inputs& in) {
   // Ensure over-voltage is false
   if (in.voltage_mv >= MV_CUTOFF_DISCHARGING &&
       in.voltage_mv <= MV_CUTOFF_CHARGING &&
@@ -116,7 +116,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
         set_state(b, BayState::Discharge, in.now_ms);
         break;
       }
-        
+
       // Otherwise, enable charging and disable discharging
       return Outputs{true, false};
 
@@ -151,11 +151,14 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       return Outputs{false, false}; // Charge disabled, discharge disabled
 
     case BayState::Fault:
-      // Before entering this state, we need to store the previous state so we can return to it after the fault is cleared.
-      // Run check_faults(), if it returns false then return to the previous state. If it returns true, stay in Fault.
-      // Need different case for each fault type.
-      // TODO: We also need to make sure it doesn't leave fault until the values are well below the safe threshold (listed in config.h)
-      break;
+      // Transition to previous state if fault is cleared
+      if (faults_cleared(b, in)) {
+        set_state(b, b.prev_state, in.now_ms);
+        break;
+      }
+
+      // Otherwise, disable both charging and discharging
+      return Outputs{false, false};
   }
 
   return Outputs{false, false}; // Default to disabling both charging and discharging if no state matches
