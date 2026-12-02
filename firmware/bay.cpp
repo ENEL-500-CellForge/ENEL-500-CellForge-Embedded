@@ -111,48 +111,44 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       break;
 
     case BayState::Charge1:
-      // Enable charging 
-      return Outputs{true, false}; // Charge enabled, discharge disabled
-
       // Transition to discharging once fully charged
       if (in.voltage_mv >= MV_CUTOFF_CHARGING) {
         set_state(b, BayState::Discharge, in.now_ms);
+        break;
       }
-
-      break;
+        
+      // Otherwise, enable charging and disable discharging
+      return Outputs{true, false};
 
     case BayState::Discharge:
-      // Enable discharging
-      return Outputs{false, true}; // Charge disabled, discharge enabled
-
       // Transition to Charge2 once fully discharged
       if (in.voltage_mv <= MV_CUTOFF_DISCHARGING) {
         set_state(b, BayState::Charge2, in.now_ms);
+        break;
       }
-      
-      break;
+
+      // Otherwise, disable charging and enable discharging
+      return Outputs{false, true};
 
     case BayState::Charge2:
-      // Enable charging
-      return Outputs{true, false}; // Charge enabled, discharge disabled
-
       // Transition to Complete once fully charged
       if (in.voltage_mv >= MV_CUTOFF_CHARGING) {
         set_state(b, BayState::Complete, in.now_ms);
+        break;
       }
 
-      break;
+      // Otherwise, enable charging and disable discharging
+      return Outputs{true, false};
 
     case BayState::Complete:
-      // Disable both charging and discharging
-      return Outputs{false, false}; // Charge disabled, discharge disabled
-
       // Transition to Empty once the cell is removed
       if (in.voltage_mv < V_PRESENT_MV) {
         set_state(b, BayState::Empty, in.now_ms);
+        break;
       }
       
-      break;
+      // Otherwise, disable both charging and discharging
+      return Outputs{false, false}; // Charge disabled, discharge disabled
 
     case BayState::Fault:
       // Before entering this state, we need to store the previous state so we can return to it after the fault is cleared.
@@ -161,6 +157,8 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       // TODO: We also need to make sure it doesn't leave fault until the values are well below the safe threshold (listed in config.h)
       break;
   }
+
+  return Outputs{false, false}; // Default to disabling both charging and discharging if no state matches
 
   // Outputs: Enable/disable charging/discharging based on the current state
   Outputs out{false, false};
