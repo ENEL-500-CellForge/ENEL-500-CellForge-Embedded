@@ -2,11 +2,7 @@
 #include "config.h"
 #include <Arduino.h>
 
-
-
 void hal_init() {
-  // TODO: Wire.begin(), pinMode() for enable pins and CHRG/STDBY inputs
-
   // Initialize I2C
   Wire.begin(PIN_SDA, PIN_SCL);
 
