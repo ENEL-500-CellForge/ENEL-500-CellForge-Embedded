@@ -23,7 +23,7 @@ enum class FaultCode : uint8_t {
   Overvoltage,      // 1: Cell voltage exceeded MV_OVERVOLTAGE_FAULT
   Undervoltage,     // 2: Cell voltage dropped below MV_UNDERVOLTAGE_FAULT
   Overtemperature,  // 3: Cell temperature exceeded TEMP_STOP_DC
-  Overcurrent       // 4: Cell current exceeded MA_DISCHARGING
+  Overcurrent,       // 4: Cell current exceeded MA_DISCHARGING
   InternalResistance
   // TODO: Replace with real internal resistance check later at 4.2 V + drop off voltage
 };
@@ -51,11 +51,12 @@ struct Outputs {
 };
 
 struct Bay {
-  BayState state;
-  BayState prev_state;
+  BayState  state;
+  BayState  prev_state;
   FaultCode fault;
-  uint32_t state_since_ms;
-  uint32_t capacity_mah_x1000;   // TODO: Do we need this here? Or can it just be in the discharge state?
+  uint32_t  state_since_ms;
+  uint64_t  capacity_mams;  // Capacity in mA*ms
+  uint32_t  capacity_mah;   // Capacity in mAh, final
 };
 
 #endif
