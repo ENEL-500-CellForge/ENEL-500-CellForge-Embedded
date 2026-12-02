@@ -60,6 +60,35 @@ static bool check_faults(Bay& b, const Inputs& in) {
   return false;
 }
 
+// Check to see if faults are fixed (includes leeway from fault threshold)
+static bool check_faults_fixed(Bay& b, const Inputs& in) {
+  // Ensure over-voltage is false
+  if (in.voltage_mv >= MV_CUTOFF_DISCHARGING) {
+    set_state(b, BayState::Prev, in.now_ms);
+    // return?
+  }
+
+  // Ensure under-voltage is false
+  if (in.voltage_mv <= MV_CUTOFF_CHARGING) {
+    set_state(b, BayState::Prev, in.now_ms);
+    // return?
+  }
+
+  // Ensure over-temperature is false
+  if (in.temp_dc <= TEMP_CONTINUE_DC) {
+    set_state(b, BayState::Prev, in.now_ms);
+    // return?
+  }
+
+  // Ensure over-current is false
+  if (in.current_ma <= MA_DISCHARGING) {
+    set_state(b, BayState::Prev, in.now_ms);
+    // return?
+  }
+
+  // Ensure internal resistance is false
+}
+
 void bay_init(Bay& b) {
   b.state = BayState::Empty;
   b.state_since_ms = 0;
