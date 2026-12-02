@@ -7,23 +7,24 @@ constexpr uint8_t  NUM_BAYS = 4;
 constexpr uint32_t TICK_MS  = 100;   // control loop period
 
 // ---- Limits ---- //
-constexpr int32_t V_PRESENT_MV           = 500;    // cell "inserted" above this
-constexpr int32_t MV_CUTOFF_CHARGING     = 4200;   // End of charge
-constexpr int32_t MV_CUTOFF_DISCHARGING  = 2800;   // End of discharge
+constexpr int32_t MV_PRESENT             = 500;    // Threshold: Cell "inserted" above this
+constexpr int32_t MV_CUTOFF_CHARGING     = 4200;   // Threshold: End of charge
+constexpr int32_t MV_CUTOFF_DISCHARGING  = 2800;   // Threshold: End of discharge
 
-constexpr int32_t MV_OVERVOLTAGE_FAULT   = 4300;   // Over-voltage fault
-constexpr int32_t MV_UNDERVOLTAGE_FAULT  = 2700;   // Under-voltage fault
+constexpr int32_t MV_OVERVOLTAGE_FAULT   = 4300;   // Threshold: Over-voltage fault
+constexpr int32_t MV_OVERVOLTAGE_CLEAR   = 4200;   // Threshold: Resume charging/discharging below this
+constexpr int32_t MV_UNDERVOLTAGE_FAULT  = 2700;   // Threshold: Under-voltage fault
+constexpr int32_t MV_UNDERVOLTAGE_CLEAR  = 2800;   // Threshold: Resume charging/discharging above this
 
-constexpr int32_t MV_VREF                = 2400;   // DAC output for 1500 mA discharge
-// TODO: Figure out where VREF is connected
+constexpr int32_t MA_OVERCURRENT_FAULT   = 1700;   // Threshold: Over-current fault
+constexpr int32_t MA_OVERCURRENT_CLEAR   = 1500;   // Threshold: Resume charging/discharging below this
 
-constexpr int32_t TEMP_STOP_DC           = 450;    // Stop charging/discharging above this (in tenths of degC, aka 45.0 degC)
-constexpr int32_t TEMP_CONTINUE_DC       = 400;    // Resume charging/discharging below this (in tenths of degC, aka 40.0 degC)
+constexpr int32_t DC_OVERTEMP_FAULT      = 450;    // Threshold: Over-temperature fault (in tenths of degC, aka 45.0 degC)
+constexpr int32_t DC_OVERTEMP_CLEAR      = 400;   // Threshold: Resume charging/discharging below this (in tenths of degC, aka 40.0 degC)
 
+constexpr int32_t MV_VREF                = 2400;   // Constant: DAC output for 1500 mA discharge
 constexpr int32_t MA_DISCHARGING         = 1500;   
 constexpr int32_t MA_CHARGING            = 1000;   
-// TODO: Should this be the same as the discharging current?
-constexpr int32_t MA_OVERCURRENT_FAULT   = 1700;
 
 // ---- Pins ---- //
 
@@ -45,14 +46,12 @@ constexpr uint8_t PIN_STDBY_LED[NUM_BAYS] = {36, 26, 32, 34};
 constexpr uint8_t PIN_THERM_READY = 14;
 
 // LCD screen pins
-constexpr uint8_t PIN_LCD_RESET     = 2
-constexpr uint8_t PIN_LCD_SPI_MOSI  = 4             
-constexpr uint8_t PIN_LCD_SPI_CS    = 5
-constexpr uint8_t PIN_LCD_SPI_CLK   = 15
-constexpr uint8_t PIN_LCD_BACKLIGHT = 23
-
-// TODO: Verify what this is and usage
-constexpr uint8_t PIN_LCD_DC        = 13
+constexpr uint8_t PIN_LCD_RESET     = 2;
+constexpr uint8_t PIN_LCD_SPI_MOSI  = 4;             
+constexpr uint8_t PIN_LCD_SPI_CS    = 5;
+constexpr uint8_t PIN_LCD_SPI_CLK   = 15;
+constexpr uint8_t PIN_LCD_DC        = 13;
+constexpr uint8_t PIN_LCD_BACKLIGHT = 23;
 
 // I2C addresses
 constexpr uint8_t INA219_DISCHARGE_ADDR[NUM_BAYS] = {0x40, 0x41, 0x42, 0x43}; // Discharging circuit

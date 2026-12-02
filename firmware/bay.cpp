@@ -29,7 +29,6 @@ static void set_state(Bay& b, BayState next, uint32_t now_ms, FaultCode fault_co
 }
 
 // ----- Periodic Fault Check Function ----- //
-// TODO: Why do we need to return a value?
 static bool check_faults(Bay& b, const Inputs& in) {
   // Over-voltage fault check
   if (in.voltage_mv > MV_OVERVOLTAGE_FAULT) {
@@ -44,7 +43,7 @@ static bool check_faults(Bay& b, const Inputs& in) {
   }
 
   // Over-temperature fault check
-  if (in.temp_dc > TEMP_STOP_DC) {
+  if (in.temp_dc > DC_OVERTEMP_FAULT) {
     set_state(b, BayState::Fault, in.now_ms, FaultCode::Overtemperature);
     return true;
   }
@@ -62,20 +61,19 @@ static bool check_faults(Bay& b, const Inputs& in) {
   }
 
   // Unexpected cell removal check (resets bay to empty)
-  if (in.voltage_mv < V_PRESENT_MV && cell_expected(b.state)) {
+  if (in.voltage_mv < MV_PRESENT && cell_expected(b.state)) {
     set_state(b, BayState::Empty, in.now_ms);
   }
 
   return false;
 }
 
-// Check to see if faults are fixed (includes leeway from fault threshold)
+// Check to see if faults are fixed, includes leeway from fault threshold so we use different constants compared to check_faults()
 static bool faults_cleared(Bay& b, const Inputs& in) {
-  // Ensure over-voltage is false
-  if (in.voltage_mv >= MV_CUTOFF_DISCHARGING &&
-      in.voltage_mv <= MV_CUTOFF_CHARGING &&
-      in.temp_dc <= TEMP_CONTINUE_DC &&
-      in.current_ma <= MA_DISCHARGING) {
+  if (in.voltage_mv >= MV_UNDERVOLTAGE_CLEAR &&
+      in.voltage_mv <= MV_OVERVOLTAGE_CLEAR &&
+      in.temp_dc <= DC_OVERTEMP_CLEAR &&
+      in.current_ma <= MA_OVERCURRENT_CLEAR) {
      // TODO: Ensure internal resistance is false
     set_state(b, b.prev_state, in.now_ms);
     return true;
@@ -89,9 +87,10 @@ void bay_init(Bay& b) {
 }
 
 Outputs bay_step(Bay& b, const Inputs& in) {
+  // Fault check at the start of each step
   if (check_faults(b, in)) {
     return Outputs{false, false};
-  } // TODO: Verify this check
+  }
 
   switch (b.state) {
     case BayState::Empty:
@@ -142,7 +141,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
 
     case BayState::Complete:
       // Transition to Empty once the cell is removed
-      if (in.voltage_mv < V_PRESENT_MV) {
+      if (in.voltage_mv < MV_PRESENT) {
         set_state(b, BayState::Empty, in.now_ms);
         break;
       }
