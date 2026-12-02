@@ -3,8 +3,15 @@
 
 // ----- Function Prototypes ----- //
 static bool check_faults(Bay& b, const Inputs& in);
-static void set_state(Bay& b, BayState next, uint32_t now_ms);
+static bool check_faults_fixed(Bay& b, const Inputs& in);
+static bool cell_expected(BayState s);
+static void set_state(Bay& b, BayState next, uint32_t now_ms, FaultCode fault_code = FaultCode::None);
 Outputs bay_step(Bay& b, const Inputs& in);
+
+// ----- Expected Cell Function ----- //
+static bool cell_expected(BayState s) {
+  return s != BayState::Empty && s != BayState::Enabled;
+}
 
 // ----- Set State Function ----- //
 static void set_state(Bay& b, BayState next, uint32_t now_ms, FaultCode fault_code = FaultCode::None) {
@@ -19,7 +26,6 @@ static void set_state(Bay& b, BayState next, uint32_t now_ms, FaultCode fault_co
   } else {
     b.fault = FaultCode::None;
   }
-
 }
 
 // ----- Periodic Fault Check Function ----- //
@@ -32,7 +38,7 @@ static bool check_faults(Bay& b, const Inputs& in) {
   }
 
   // Under-voltage fault check
-  if (in.voltage_mv < MV_UNDERVOLTAGE_FAULT) {
+  if (in.voltage_mv < MV_UNDERVOLTAGE_FAULT && cell_expected(b.state)) {
     set_state(b, BayState::Fault, in.now_ms, FaultCode::Undervoltage);
     return true;
   }
@@ -55,38 +61,25 @@ static bool check_faults(Bay& b, const Inputs& in) {
     return true;
   }
 
-  // TODO: unexpected cell removal (voltage < V_PRESENT_MV while mid-test)
-  // (void)b; (void)in;
+  // Unexpected cell removal check (resets bay to empty)
+  if (in.voltage_mv < V_PRESENT_MV && cell_expected(b.state)) {
+    set_state(b, BayState::Empty, in.now_ms);
+  }
+
   return false;
 }
 
 // Check to see if faults are fixed (includes leeway from fault threshold)
 static bool check_faults_fixed(Bay& b, const Inputs& in) {
   // Ensure over-voltage is false
-  if (in.voltage_mv >= MV_CUTOFF_DISCHARGING) {
-    set_state(b, BayState::Prev, in.now_ms);
-    // return?
+  if (in.voltage_mv >= MV_CUTOFF_DISCHARGING &&
+      in.voltage_mv <= MV_CUTOFF_CHARGING &&
+      in.temp_dc <= TEMP_CONTINUE_DC &&
+      in.current_ma <= MA_DISCHARGING) {
+     // TODO: Ensure internal resistance is false
+    set_state(b, b.prev_state, in.now_ms);
+    return true;
   }
-
-  // Ensure under-voltage is false
-  if (in.voltage_mv <= MV_CUTOFF_CHARGING) {
-    set_state(b, BayState::Prev, in.now_ms);
-    // return?
-  }
-
-  // Ensure over-temperature is false
-  if (in.temp_dc <= TEMP_CONTINUE_DC) {
-    set_state(b, BayState::Prev, in.now_ms);
-    // return?
-  }
-
-  // Ensure over-current is false
-  if (in.current_ma <= MA_DISCHARGING) {
-    set_state(b, BayState::Prev, in.now_ms);
-    // return?
-  }
-
-  // Ensure internal resistance is false
 }
 
 void bay_init(Bay& b) {
@@ -105,7 +98,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       // TODO: Switch logic
       break;
 
-    case BayState::Armed:
+    case BayState::Enabled:
       // TODO: Switch logic
       break;
 
@@ -122,7 +115,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       return Outputs{true, false}; // Charge enabled, discharge disabled
 
       // Transition to discharging once fully charged
-      if in.voltage_mv >= MV_CUTOFF_CHARGING {
+      if (in.voltage_mv >= MV_CUTOFF_CHARGING) {
         set_state(b, BayState::Discharge, in.now_ms);
       }
 
@@ -133,7 +126,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       return Outputs{false, true}; // Charge disabled, discharge enabled
 
       // Transition to Charge2 once fully discharged
-      if in.voltage_mv <= MV_CUTOFF_DISCHARGING {
+      if (in.voltage_mv <= MV_CUTOFF_DISCHARGING) {
         set_state(b, BayState::Charge2, in.now_ms);
       }
       
@@ -144,7 +137,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       return Outputs{true, false}; // Charge enabled, discharge disabled
 
       // Transition to Complete once fully charged
-      if in.voltage_mv >= MV_CUTOFF_CHARGING {
+      if (in.voltage_mv >= MV_CUTOFF_CHARGING) {
         set_state(b, BayState::Complete, in.now_ms);
       }
 
@@ -155,7 +148,7 @@ Outputs bay_step(Bay& b, const Inputs& in) {
       return Outputs{false, false}; // Charge disabled, discharge disabled
 
       // Transition to Empty once the cell is removed
-      if in.voltage_mv < V_PRESENT_MV {
+      if (in.voltage_mv < V_PRESENT_MV) {
         set_state(b, BayState::Empty, in.now_ms);
       }
       
